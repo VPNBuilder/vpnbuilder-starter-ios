@@ -1,0 +1,147 @@
+# XcodeGen spec (https://github.com/yonaskolb/XcodeGen).
+# StarterVPN.xcodeproj is generated from this file and committed, so you don't
+# need XcodeGen to build. If you change this file, regenerate with: xcodegen
+#
+# Branding lives in Config/Brand.xcconfig, not here.
+
+name: StarterVPN
+
+options:
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+  generateEmptyDirectories: true
+
+configFiles:
+  Debug: Config/Brand.xcconfig
+  Release: Config/Brand.xcconfig
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    CODE_SIGN_STYLE: Automatic
+    DEAD_CODE_STRIPPING: YES
+
+packages:
+  VPNBuilder:
+    url: https://github.com/VPNBuilder/vpnbuilder-swift
+    from: "0.1.0"
+  WireGuardKit:
+    path: Packages/WireGuardKit
+
+targets:
+  StarterVPN:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: Shared
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: $(BRAND_DISPLAY_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        BrandAPIBaseURL: $(BRAND_API_BASE_URL)
+        BrandAppKey: $(BRAND_APP_KEY)
+        BrandAppGroup: $(BRAND_APP_GROUP)
+        BrandAccentColor: $(BRAND_ACCENT_COLOR)
+    entitlements:
+      path: App/StarterVPN.entitlements
+      properties:
+        com.apple.developer.networking.networkextension:
+          - packet-tunnel-provider
+        com.apple.security.application-groups:
+          - $(BRAND_APP_GROUP)
+    settings:
+      base:
+        PRODUCT_NAME: StarterVPN
+        PRODUCT_BUNDLE_IDENTIFIER: $(BRAND_BUNDLE_ID_PREFIX).vpn
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    dependencies:
+      - target: PacketTunnel
+      - package: VPNBuilder
+    preBuildScripts:
+      - name: Check brand app key
+        script: '"${SRCROOT}/scripts/check-app-key.sh"'
+        basedOnDependencyAnalysis: false
+
+  PacketTunnel:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: PacketTunnel
+      - path: Shared
+    info:
+      path: PacketTunnel/Info.plist
+      properties:
+        CFBundleDisplayName: PacketTunnel
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        BrandAppGroup: $(BRAND_APP_GROUP)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PacketTunnelProvider
+    entitlements:
+      path: PacketTunnel/PacketTunnel.entitlements
+      properties:
+        com.apple.developer.networking.networkextension:
+          - packet-tunnel-provider
+        com.apple.security.application-groups:
+          - $(BRAND_APP_GROUP)
+    settings:
+      base:
+        PRODUCT_NAME: PacketTunnel
+        PRODUCT_BUNDLE_IDENTIFIER: $(BRAND_BUNDLE_ID_PREFIX).vpn.tunnel
+        TARGETED_DEVICE_FAMILY: "1,2"
+        APPLICATION_EXTENSION_API_ONLY: YES
+    dependencies:
+      - package: WireGuardKit
+
+  # Logic tests (no host app): config building, version compare, server
+  # sorting, log scrubbing, wg-quick parsing.
+  StarterVPNTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+      - path: Shared
+      - path: App/Logic
+      - path: PacketTunnel/WireGuardConfigParser.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BRAND_BUNDLE_ID_PREFIX).vpn.tests
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - package: VPNBuilder
+      - package: WireGuardKit
+
+schemes:
+  StarterVPN:
+    build:
+      targets:
+        StarterVPN: all
+    test:
+      targets:
+        - StarterVPNTests
+    run:
+      config: Debug
+    archive:
+      config: Release

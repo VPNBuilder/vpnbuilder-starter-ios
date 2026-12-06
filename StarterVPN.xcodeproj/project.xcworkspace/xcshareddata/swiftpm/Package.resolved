@@ -1,0 +1,14 @@
+{
+  "pins" : [
+    {
+      "identity" : "vpnbuilder-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/VPNBuilder/vpnbuilder-swift",
+      "state" : {
+        "revision" : "cec979851f9546fb4efdcab66070474666bde2c5",
+        "version" : "0.1.0"
+      }
+    }
+  ],
+  "version" : 2
+}

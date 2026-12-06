@@ -1,0 +1,43 @@
+// Brand.xcconfig: the one place to brand this app.
+//
+// Every target (app, Packet Tunnel extension, tests) reads these settings.
+// Values that should not be committed (your real app key, your team id) go in
+// Config/Local.xcconfig, which is git-ignored and overrides anything here.
+// Copy Config/Local.xcconfig.example to Config/Local.xcconfig to start.
+//
+// Note: "//" starts a comment in .xcconfig files, so URLs are written as
+// https:/$()/example.com (the empty $() keeps the two slashes apart).
+
+// Reverse-DNS prefix you own. Bundle ids become:
+//   app:        $(BRAND_BUNDLE_ID_PREFIX).vpn
+//   extension:  $(BRAND_BUNDLE_ID_PREFIX).vpn.tunnel
+BRAND_BUNDLE_ID_PREFIX = com.yourbrand
+
+// The name under the icon on the home screen.
+BRAND_DISPLAY_NAME = Your VPN
+
+// Your Apple Developer team id (10 characters, e.g. AB12CD34EF). Empty builds
+// unsigned for the simulator. Better set in Config/Local.xcconfig.
+DEVELOPMENT_TEAM =
+
+// App Group shared by the app and the extension (Keychain access group and
+// shared log files). Register it in the Apple Developer portal.
+BRAND_APP_GROUP = group.$(BRAND_BUNDLE_ID_PREFIX).vpn
+
+// VPNBuilder App API.
+BRAND_API_BASE_URL = https:/$()/mercury.vpnbuilder.org
+
+// Your brand's public app key from the VPNBuilder portal (Developers page).
+// Release builds fail while this is the placeholder. It is public (it ships in
+// the app), but keeping the real one in Local.xcconfig keeps forks clean.
+BRAND_APP_KEY = pk_yourbrand_REPLACE_ME
+
+// Accent colour, as hex RRGGBB. The app icon lives in App/Assets.xcassets/AppIcon.appiconset.
+BRAND_ACCENT_COLOR = 2F6BFF
+
+// App version shown in Settings and sent to the API (minSupportedVersion checks).
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+// Local, uncommitted overrides (team id, real app key).
+#include? "Local.xcconfig"

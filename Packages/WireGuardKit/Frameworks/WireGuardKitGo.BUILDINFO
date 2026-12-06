@@ -1,0 +1,4 @@
+Built by scripts/build-wireguard-go.sh
+go version go1.27.4 darwin/arm64
+wireguard-go: golang.zx2c4.com/wireguard v0.0.0-20230209153558-1e2c3e5a3c14
+iOS min: 16.0, macOS min: 13.0
